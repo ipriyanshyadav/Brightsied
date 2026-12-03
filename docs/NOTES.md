@@ -56,7 +56,10 @@ Checks run on 3 Dec, against a production build using the seed content:
 - `npm run lint` and `npm run build` pass; the three pages prerender.
 - A wrong module id fails the build, naming the industry, solution and module.
 - Headless Chrome at 1440 and 390 px, with reduced motion: the pages render with no script errors. The nav panel opens on click, Escape closes it and returns focus to the button. "See it in…" links open the right module on the product page.
-- Not checked: the hover opening with a real mouse, Safari and Firefox, Lighthouse.
+- Released 3 Dec: industry documents seeded, then pushed (`d935e45`). All four pages return 200 on the live site and are in the sitemap.
+- Live site, Chrome with real mouse events: the panel opens on hover and stays open while the pointer crosses the gap into it. It closes when the pointer leaves, and a solution link jumps to its card. No script errors.
+- Lighthouse (mobile, live): Education 96 / 96 / 100 / 100 (performance / accessibility / best practices / SEO), Manufacturing 95 / 96 / 100 / 100, the hub 97 / 100 / 100 / 100. The only accessibility failures are headings caught mid blur-in animation (the heading-animation contrast quirk below), not the new elements.
+- Not tested: Safari (needs Develop → Allow Remote Automation) and Firefox (not installed). Check on a real iPhone.
 
 To review: the FAQ answers make a few product promises. Check them, for example that a school and a coaching centre can run side by side and that it connects to existing accounting software.
 
