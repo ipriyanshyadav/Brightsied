@@ -117,6 +117,42 @@ export type Product = {
   };
 };
 
+/** One way an industry uses our products: a group of modules from a single product. */
+export type IndustrySolution = {
+  /** Page anchor, e.g. /industries/education#schools. */
+  id: string;
+  name: string;
+  summary: string;
+  /** Short results in plain words. No figures we can't back up. */
+  points: string[];
+  /** Slug of the product the modules come from. */
+  product: string;
+  /** Ids of that product's modules, in the order shown. */
+  modules: string[];
+};
+
+/** The products seen from one industry's side: its problems, its story and the parts that fit it. */
+export type Industry = {
+  slug: string;
+  name: string;
+  tile: TileKind;
+  /** One line for the hub card and the nav panel. */
+  summary: string;
+  headline: string;
+  intro: string;
+  audience: string[];
+  /** What goes wrong today, in the buyer's words. */
+  challenges: { title: string; body: string }[];
+  /** The industry's end-to-end story, across products; each step plays an existing scene. */
+  steps: ProductStep[];
+  solutions: IndustrySolution[];
+  /** Slug of the product the demo form on the page offers. */
+  demoProduct: string;
+  /** Slugs of services offered for what the products don't cover. */
+  services: string[];
+  faqs: { q: string; a: string }[];
+};
+
 export type WorkItem = {
   slug: string;
   kind: "product" | "lab" | "client";

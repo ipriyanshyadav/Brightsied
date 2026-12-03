@@ -9,12 +9,15 @@
 //                                  write only documents of these types, leaving the rest as edited
 //   npm run cms:seed -- -- --ids product-logistics,product-institute
 //                                  write only these documents, e.g. a newly added product
+//   npm run cms:seed -- -- --only industry
+//                                  write only the industry pages
 //
 // The second `--` matters: `sanity exec` rejects flags it doesn't know unless they follow `--`.
 
 import { getCliClient } from "sanity/cli";
 import { settings, hero, marquee, process as steps, principles, audiences } from "../src/content/seed/site";
 import { packages, services } from "../src/content/seed/services";
+import { industries } from "../src/content/seed/industries";
 import { products } from "../src/content/seed/products";
 import { testimonials, work } from "../src/content/seed/work";
 import { SANITY_API_VERSION, SINGLETONS } from "../src/sanity/env";
@@ -67,6 +70,19 @@ const docs: Doc[] = [
     modules: keyed(p.modules.map((m) => ({ ...m, steps: keyed(m.steps) }))),
     editions: keyed(p.editions),
     window: { ...p.window, rows: keyed(p.window.rows) },
+  })),
+  ...industries.map((ind, i) => ({
+    _id: `industry-${ind.slug}`,
+    _type: "industry",
+    order: i,
+    ...ind,
+    slug: slugOf(ind.slug),
+    challenges: keyed(ind.challenges),
+    steps: keyed(ind.steps),
+    solutions: keyed(ind.solutions.map((sol) => ({ ...sol, product: { _type: "reference", _ref: `product-${sol.product}` } }))),
+    demoProduct: { _type: "reference", _ref: `product-${ind.demoProduct}` },
+    services: ind.services.map((s, j) => ref(`service-${s}`, j)),
+    faqs: keyed(ind.faqs),
   })),
   ...work.map(({ caseStudy, ...w }, i) => ({
     _id: `work-${w.slug}`,

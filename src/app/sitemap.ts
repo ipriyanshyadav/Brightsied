@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getCaseStudies, getProducts, getServices, getSettings } from "@/lib/content";
+import { getCaseStudies, getIndustries, getProducts, getServices, getSettings } from "@/lib/content";
 
-const PAGES = ["", "/services", "/products", "/work", "/about", "/contact", "/privacy", "/terms"];
+const PAGES = ["", "/services", "/industries", "/products", "/work", "/about", "/contact", "/privacy", "/terms"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [site, services, products, cases] = await Promise.all([getSettings(), getServices(), getProducts(), getCaseStudies()]);
+  const [site, services, industries, products, cases] = await Promise.all([getSettings(), getServices(), getIndustries(), getProducts(), getCaseStudies()]);
   const paths = [
     ...PAGES,
     ...services.map((s) => `/services/${s.slug}`),
+    ...industries.map((i) => `/industries/${i.slug}`),
     ...products.map((p) => `/products/${p.slug}`),
     ...cases.map((c) => `/work/${c.slug}`),
   ];

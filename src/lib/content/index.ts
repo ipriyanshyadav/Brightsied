@@ -1,12 +1,14 @@
 import "server-only";
 import * as seed from "@/content/seed/site";
 import { packages as seedPackages, services as seedServices } from "@/content/seed/services";
+import { industries as seedIndustries } from "@/content/seed/industries";
 import { products as seedProducts } from "@/content/seed/products";
 import { testimonials as seedTestimonials, work as seedWork } from "@/content/seed/work";
 import { publicConfig } from "@/lib/config";
 import { cmsEnabled, cmsQuery, cmsRequired } from "@/lib/cms/client";
 import * as q from "@/lib/cms/queries";
-import type { Audience, EngagementPackage, Hero, Principle, ProcessStep, Product, Service, SiteSettings, Testimonial, WorkItem } from "./types";
+import { SCENE_KEYS } from "@/lib/scenes";
+import type { Audience, EngagementPackage, Hero, Industry, Principle, ProcessStep, Product, Service, SiteSettings, Testimonial, WorkItem } from "./types";
 
 // The only way pages and components read content. With a Sanity project configured
 // (NEXT_PUBLIC_SANITY_PROJECT_ID) every getter queries the CMS; without one they serve the
@@ -50,6 +52,52 @@ export async function getProducts(): Promise<Product[]> {
 export async function getProduct(slug: string): Promise<Product | null> {
   if (cmsEnabled) return cmsQuery<Product | null>(q.productQuery, { slug });
   return seedProducts.find((p) => p.slug === slug) ?? null;
+}
+
+/**
+ * Industries point at products, modules, scenes and services by id. A wrong id is an editing
+ * mistake that would leave a gap on the page, so it fails the build (or the revalidation,
+ * which keeps the last good page) with a message saying what to fix.
+ */
+function checkIndustries(industries: Industry[], products: Product[], services: Service[]) {
+  const scenes = new Set<string>(SCENE_KEYS);
+  const problems: string[] = [];
+  for (const ind of industries) {
+    const where = `Industry "${ind.slug}"`;
+    if (!products.some((p) => p.slug === ind.demoProduct)) problems.push(`${where}: unknown demo product "${ind.demoProduct}"`);
+    for (const step of ind.steps) {
+      if (!scenes.has(step.scene)) problems.push(`${where}: step "${step.title}" has unknown scene "${step.scene}"`);
+    }
+    for (const sol of ind.solutions) {
+      const product = products.find((p) => p.slug === sol.product);
+      if (!product) {
+        problems.push(`${where}: solution "${sol.id}" names unknown product "${sol.product}"`);
+        continue;
+      }
+      if (sol.modules.length === 0) problems.push(`${where}: solution "${sol.id}" lists no modules`);
+      for (const id of sol.modules) {
+        if (!product.modules.some((m) => m.id === id)) problems.push(`${where}: solution "${sol.id}" names module "${id}", which ${product.shortName} doesn't have`);
+      }
+    }
+    for (const slug of ind.services) {
+      if (!services.some((s) => s.slug === slug)) problems.push(`${where}: unknown service "${slug}"`);
+    }
+  }
+  if (problems.length) throw new Error(`Industry content has broken references:\n- ${problems.join("\n- ")}`);
+}
+
+export async function getIndustries(): Promise<Industry[]> {
+  const [industries, products, services] = await Promise.all([
+    cmsEnabled ? cmsQuery<Industry[]>(q.industriesQuery) : seedIndustries,
+    getProducts(),
+    getServices(),
+  ]);
+  checkIndustries(industries, products, services);
+  return industries;
+}
+
+export async function getIndustry(slug: string): Promise<Industry | null> {
+  return (await getIndustries()).find((i) => i.slug === slug) ?? null;
 }
 
 export async function getWork(): Promise<WorkItem[]> {

@@ -26,6 +26,7 @@ export const settings: SiteSettings = {
 
 export const nav: NavItem[] = [
   { label: "Services", href: "/services", note: "Product builds, embedded engineers, AI and audits" },
+  { label: "Industries", href: "/industries", note: "Manufacturing, transport and education" },
   { label: "Products", href: "/products", note: "Purchasing, manufacturing, logistics and education software" },
   { label: "Work", href: "/work", note: "What we've built" },
   { label: "About", href: "/about", note: "How we work and who we work with" },

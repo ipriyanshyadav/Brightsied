@@ -43,6 +43,19 @@ const product = `{
 export const productsQuery = `*[_type == "product"] | order(order asc) ${product}`;
 export const productQuery = `*[_type == "product" && ${bySlug}][0] ${product}`;
 
+const industry = `{
+  "slug": slug.current, name, tile, summary, headline, intro, ${list("audience")},
+  ${pairs("challenges")},
+  "steps": coalesce(steps[]${step}, []),
+  "solutions": coalesce(solutions[]{
+    id, name, summary, ${list("points")}, "product": product->slug.current, ${list("modules")}
+  }, []),
+  "demoProduct": demoProduct->slug.current,
+  "services": coalesce(services[]->slug.current, []),
+  ${pairs("faqs", "q", "a")}
+}`;
+export const industriesQuery = `*[_type == "industry"] | order(order asc) ${industry}`;
+
 export const workQuery = `*[_type == "workItem"] | order(order asc) {
   "slug": slug.current, kind, tab, title, where, body, ${list("points")}, ${list("tags")}, tiles, href,
   "caseStudy": select(defined(caseStudy.challenge) => caseStudy{

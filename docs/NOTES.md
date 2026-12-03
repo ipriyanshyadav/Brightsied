@@ -42,6 +42,24 @@ To review:
 - The Logistics copy describes what the two demo apps do, in our own words. No other company's name, logo, customers or screens are used.
 - The Institute module list follows the list you gave, including Blogary as a module.
 
+## Industry pages (3 Dec)
+
+New `/industries` hub and three pages, `/industries/manufacturing`, `/industries/logistics` and `/industries/education`, plus an Industries panel in the desktop nav. Content is in `src/content/seed/industries.ts`, and the plan is in `docs/plans/industries.md`. Each solution points at modules of an existing product, and each step at an existing scene. The build fails with a clear message if any product, module, scene or service id is wrong.
+
+Going live: **this time the order is reversed.** Seed Sanity first, then push:
+1. `npm run cms:seed -- -- --only industry` (creates only the three industry documents; the live site ignores them until the code arrives).
+2. Push to `main`.
+
+If you push first, the build reads Sanity, finds no industries and fails, because `/industries/[slug]` needs at least one.
+
+Checks run on 3 Dec, against a production build using the seed content:
+- `npm run lint` and `npm run build` pass; the three pages prerender.
+- A wrong module id fails the build, naming the industry, solution and module.
+- Headless Chrome at 1440 and 390 px, with reduced motion: the pages render with no script errors. The nav panel opens on click, Escape closes it and returns focus to the button. "See it in…" links open the right module on the product page.
+- Not checked: the hover opening with a real mouse, Safari and Firefox, Lighthouse.
+
+To review: the FAQ answers make a few product promises. Check them, for example that a school and a coaching centre can run side by side and that it connects to existing accounting software.
+
 ## When the domain is bought
 
 1. **Vercel.** Add the domain under Project → Settings → Domains and set the DNS records it shows. Then set `NEXT_PUBLIC_SITE_URL=https://yourdomain` (Production) and redeploy.

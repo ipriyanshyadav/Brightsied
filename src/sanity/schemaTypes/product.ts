@@ -5,7 +5,7 @@ import { order, required, slug, strings, text, tile, titleBodies } from "./field
 const TONES = ["neutral", "amber", "mint", "blue"];
 
 /** Steps that each play a scene beside them (lib/scenes.ts). */
-const walkthrough = (name: string, title: string, description?: string) =>
+export const walkthrough = (name: string, title: string, description?: string) =>
   defineField({
     name,
     title,
