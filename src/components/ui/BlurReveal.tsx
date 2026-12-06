@@ -10,7 +10,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-// Headings sharpen word by word from a soft blur as they scroll into view.
+// Headings fade in word by word as they scroll into view.
 // Text is fully readable without JavaScript and under reduced motion.
 export function BlurReveal({ as: Tag = "h2", id, className = "", children }: Props) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -22,7 +22,6 @@ export function BlurReveal({ as: Tag = "h2", id, className = "", children }: Pro
         const split = SplitText.create(ref.current, { type: "words", aria: "auto", wordsClass: "split-word" });
         gsap.from(split.words, {
           opacity: 0.08,
-          filter: "blur(10px)",
           stagger: 0.06,
           ease: "none",
           scrollTrigger: { trigger: ref.current, start: "top 88%", end: "top 45%", scrub: 0.6 },

@@ -14,9 +14,9 @@ import { Glyph3D, TILE_DEPTH } from "./Glyph3D";
 export const FOV = 17.5;
 export const EXPOSURE = 1.12;
 export const GL_PROPS = { antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping } as const;
-export const DPR_HIGH = 1.75;
+export const DPR_HIGH = 1.5;
 export const DPR_LOW = 1;
-export const DPR_SMALL_SCREEN = 1.25;
+export const DPR_SMALL_SCREEN = 1;
 export const SMALL_SCREEN_PX = 640;
 /** Frames to draw before telling the page the canvas is ready to cross-fade in. */
 export const READY_FRAMES = 3;

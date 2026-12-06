@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { PerspectiveCamera, View } from "@react-three/drei";
@@ -33,8 +33,20 @@ function Spinner({ kind, rotate, track }: { kind: TileKind; rotate: number; trac
   const idle = useIdleClock();
   const phase = useMemo(() => kinds.indexOf(kind) * 1.3, [kind]);
   const baseZ = THREE.MathUtils.degToRad(-rotate);
+  // Off-screen tiles skip their per-frame work, including the layout read.
+  const onScreen = useRef(true);
+  useEffect(() => {
+    const el = track.current;
+    if (!(el instanceof HTMLElement)) return;
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen.current = entry.isIntersecting;
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [track]);
 
   useFrame((_, raw) => {
+    if (!onScreen.current) return;
     const dt = Math.min(raw, MAX_DT);
     const t = idle(dt);
     const el = track.current;

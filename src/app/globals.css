@@ -134,7 +134,7 @@ a:focus-visible > .roll > span {
 
 /* Word-level reveals set up by GSAP; text is fully visible without JS */
 .split-word {
-  will-change: opacity, filter;
+  will-change: opacity;
 }
 
 /* Film grain over the whole page, so flat fills read as material rather than flat colour */
@@ -309,6 +309,8 @@ body::after {
     position: absolute;
     border-radius: 9999px;
     filter: blur(72px);
+    /* Own layer: the blur is painted once, then only moved while it drifts */
+    will-change: transform;
   }
 
   /* Form fields: a soft inset well that lifts on focus */
@@ -465,6 +467,13 @@ body::after {
   to {
     translate: 50px -36px;
     scale: 1.15;
+  }
+}
+
+/* The full-screen grain layer costs a composite per frame; touch devices skip it */
+@media (pointer: coarse) {
+  body::after {
+    display: none;
   }
 }
 
